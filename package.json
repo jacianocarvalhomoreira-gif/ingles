@@ -1,7 +1,7 @@
 {
   "name": "palco-teleprompter",
   "productName": "Palco Teleprompter",
-  "version": "1.0.7",
+  "version": "1.0.8",
   "description": "Palco Teleprompter - Stage teleprompter for bands and singers",
   "author": "Palco Teleprompter",
   "main": "main.js",
