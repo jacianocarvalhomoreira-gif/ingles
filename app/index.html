@@ -319,7 +319,7 @@
 
         .header-grid {
             display: grid;
-            grid-template-columns: 180px 280px 1fr 1fr;
+            grid-template-columns: clamp(110px, 13vw, 180px) clamp(220px, 20vw, 280px) 1.5fr 1fr;
             gap: 10px;
             height: 110px;
             flex-shrink: 0;
@@ -359,6 +359,119 @@
             letter-spacing: 2px;
             flex-shrink: 0;
             font-family: Arial, sans-serif !important;
+        }
+
+        .crono-corpo {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            min-height: 0;
+        }
+
+        .crono-tempo, .crono-opcoes {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .seletor-crono {
+            align-self: center;
+        }
+
+        .seletor-crono button {
+            padding: 3px 12px;
+            font-size: 10px;
+        }
+
+        .duracao-show {
+            display: none;
+            justify-content: center;
+            align-items: center;
+            gap: 4px;
+            font-size: 11px;
+            color: #00FF00;
+            flex-shrink: 0;
+            font-family: Arial, sans-serif !important;
+        }
+
+        .duracao-show.visivel {
+            display: flex;
+        }
+
+        .duracao-show input {
+            width: 42px;
+            padding: 2px;
+            font-size: 13px;
+            text-align: center;
+            background-color: #000000;
+            color: #FFFFFF;
+            border: 2px solid #00FF00;
+            border-radius: 4px;
+        }
+
+        /* CAIXA DOS BOTÕES (ABRIR TELA / SALVAR / SENHA): O TEXTO DIMINUI SE A CAIXA FICAR ESTREITA */
+        .box-acoes {
+            container-type: inline-size;
+        }
+
+        .box-acoes button {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            font-size: min(12px, 4.5cqw);
+            padding-left: min(10px, 2cqw);
+            padding-right: min(10px, 2cqw);
+        }
+
+        .box-acoes button.btn-start {
+            font-size: min(14px, 4.9cqw);
+        }
+
+        .box-acoes button:last-child {
+            font-size: min(10px, 4.2cqw) !important;
+        }
+
+        /* CAIXA DO CRONÔMETRO: TUDO DIMINUI JUNTO COM A LARGURA DA CAIXA, ENTÃO SEMPRE CABE (TELA PEQUENA OU ZOOM) */
+        .box-crono {
+            container-type: inline-size;
+        }
+
+        .box-crono .crono-corpo {
+            gap: min(14px, 3cqw);
+        }
+
+        .box-crono .timer-display {
+            font-size: min(28px, 6.4cqw);
+            letter-spacing: min(2px, 0.4cqw);
+            margin: 0;
+        }
+
+        .box-crono .controls-row {
+            gap: min(6px, 1.3cqw);
+        }
+
+        .box-crono .controls-row button {
+            font-size: min(12px, 2.7cqw);
+            padding: min(6px, 1.3cqw) min(10px, 2.2cqw);
+        }
+
+        .box-crono .seletor-crono button {
+            font-size: min(10px, 2.3cqw);
+            padding: min(3px, 0.7cqw) min(12px, 2.4cqw);
+        }
+
+        .box-crono .duracao-show {
+            font-size: min(11px, 2.5cqw);
+            gap: min(4px, 0.9cqw);
+        }
+
+        .box-crono .duracao-show input {
+            width: min(42px, 9.5cqw);
+            font-size: min(13px, 2.9cqw);
+            padding: min(2px, 0.4cqw);
         }
 
         .controls-row {
@@ -615,9 +728,35 @@
             display: none;
         }
 
+        .avisos-tres {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 8px;
+            min-height: 0;
+        }
+
+        .aviso-col {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .aviso-col textarea {
+            flex: 1;
+            height: auto;
+            min-height: 0;
+        }
+
+        .aviso-col button {
+            padding: 4px 6px;
+            font-size: 11px;
+            white-space: nowrap;
+        }
+
         .alerts-grid {
             display: grid;
-            grid-template-columns: 1fr 1fr;
+            grid-template-columns: 2fr 1fr;
             gap: 10px;
             height: 115px;
             flex-shrink: 0;
@@ -723,17 +862,32 @@
             <button id="btnRepertorio" class="btn-blue" onclick="toggleExibirRepertorio()">SHOW SETLIST ON SCREEN 2</button>
         </div>
 
-        <div class="box">
+        <div class="box box-crono">
             <h2>SHOW TIMER</h2>
-            <div class="timer-display" id="timerDisplay">00:00:00</div>
+            <div class="crono-corpo">
+                <div class="crono-tempo">
+                <div class="timer-display" id="timerDisplay">00:00:00</div>
             <div class="controls-row">
                 <button onclick="iniciarCronometro()">START</button>
                 <button onclick="pararCronometro()">STOP</button>
                 <button onclick="zerarCronometro()">RESET</button>
             </div>
+                </div>
+                <div class="crono-opcoes">
+                <div class="seletor-modo seletor-crono">
+                <button id="btnCronoNormal" onclick="definirModoCronometro('normal')" title="Counts up from zero">NORMAL</button>
+                <button id="btnCronoRegressivo" onclick="definirModoCronometro('regressivo')" title="Counts down from the show length you choose">COUNTDOWN</button>
+            </div>
+            <div class="duracao-show" id="duracaoShow">
+                <span>DURATION:</span>
+                <input type="number" id="duracaoHoras" min="0" max="23" value="1" oninput="mudarDuracaoShow(false)" onchange="mudarDuracaoShow(true)"><span>h</span>
+                <input type="number" id="duracaoMinutos" min="0" max="59" value="30" oninput="mudarDuracaoShow(false)" onchange="mudarDuracaoShow(true)"><span>min</span>
+            </div>
+                </div>
+            </div>
         </div>
 
-        <div class="box" style="justify-content: center; gap: 6px;">
+        <div class="box box-acoes" style="justify-content: center; gap: 6px;">
             <button class="btn-start" onclick="abrirSegundaTela()">OPEN PRESENTATION SCREEN</button>
             <button onclick="salvarOffline()">SAVE BACKUP TO COMPUTER</button>
             <button onclick="alterarSenhaCliente()" style="border-color: #FFFF00; color: #FFFF00; font-size: 10px;">CHANGE PASSWORD</button>
@@ -785,9 +939,19 @@
     <div class="alerts-grid">
         <div class="box">
             <h2>ANNOUNCEMENTS / SHOUT-OUTS</h2>
-            <textarea id="prefeitoText" placeholder="TYPE THE ANNOUNCEMENT (PRESS ENTER FOR A NEW LINE)" oninput="atualizarAvisoDigitando()"></textarea>
-            <div class="controls-row">
-                <button id="btnPrefeito" onclick="toggleAvisoPrefeito()">SHOW / HIDE ANNOUNCEMENT</button>
+            <div class="avisos-tres">
+                <div class="aviso-col">
+                    <textarea id="prefeitoText" placeholder="MESSAGE 1: TYPE THE TEXT" oninput="atualizarAvisoDigitando(1)"></textarea>
+                    <button id="btnPrefeito1" onclick="toggleAvisoPrefeito(1)" title="Click to show this message on the singer screen; click again to hide it">▶ MESSAGE 1</button>
+                </div>
+                <div class="aviso-col">
+                    <textarea id="prefeitoText2" placeholder="MESSAGE 2: TYPE THE TEXT" oninput="atualizarAvisoDigitando(2)"></textarea>
+                    <button id="btnPrefeito2" onclick="toggleAvisoPrefeito(2)" title="Click to show this message on the singer screen; click again to hide it">▶ MESSAGE 2</button>
+                </div>
+                <div class="aviso-col">
+                    <textarea id="prefeitoText3" placeholder="MESSAGE 3: TYPE THE TEXT" oninput="atualizarAvisoDigitando(3)"></textarea>
+                    <button id="btnPrefeito3" onclick="toggleAvisoPrefeito(3)" title="Click to show this message on the singer screen; click again to hide it">▶ MESSAGE 3</button>
+                </div>
             </div>
         </div>
 
@@ -889,6 +1053,7 @@
         let indiceTrechoAtual = 0;
         let avisoPrefeitoAtual = "";
         let emAvisoPrefeito = false;
+        let avisoAtivo = 0;         // QUAL DOS 3 AVISOS ESTÁ NA TELA (0 = NENHUM)
         let emEmergencia = false;
         let elementoArrastado = null;
         let logoBandaData = "";
@@ -1472,8 +1637,73 @@
             return `${h}:${m}:${s}`;
         }
 
+        // CRONÔMETRO: NORMAL (CONTA PARA FRENTE) OU REGRESSIVO (CONTA PARA TRÁS A PARTIR DO TEMPO DE SHOW)
+        let modoCronometro = 'normal';
+        let duracaoShow = 90 * 60;
+        try {
+            if (localStorage.getItem('palcoen_crono_modo') === 'regressivo') modoCronometro = 'regressivo';
+            const ds = parseInt(localStorage.getItem('palcoen_crono_duracao'), 10);
+            if (ds >= 60 && ds < 24 * 3600) duracaoShow = ds;
+        } catch (erro) {}
+
+        function textoCronometro() {
+            if (modoCronometro !== 'regressivo') return formatarTempo(segundos);
+            const resta = duracaoShow - segundos;
+            return resta >= 0 ? formatarTempo(resta) : '+' + formatarTempo(-resta);   // PASSOU DO TEMPO
+        }
+
+        function corCronometro(corNormal) {
+            if (modoCronometro !== 'regressivo') return corNormal;
+            const resta = duracaoShow - segundos;
+            if (resta <= 0) return '#FF3030';     // ACABOU O TEMPO
+            if (resta <= 5 * 60) return '#FFFF00'; // ÚLTIMOS 5 MINUTOS
+            return corNormal;
+        }
+
+        function pintarCronometro() {
+            const el = document.getElementById('timerDisplay');
+            el.innerText = textoCronometro();
+            el.style.color = corCronometro('#FFFFFF');
+            document.getElementById('btnCronoNormal').classList.toggle('modo-ativo', modoCronometro !== 'regressivo');
+            document.getElementById('btnCronoRegressivo').classList.toggle('modo-ativo', modoCronometro === 'regressivo');
+            document.getElementById('duracaoShow').classList.toggle('visivel', modoCronometro === 'regressivo');
+        }
+
+        function preencherDuracaoShow() {
+            document.getElementById('duracaoHoras').value = Math.floor(duracaoShow / 3600);
+            document.getElementById('duracaoMinutos').value = Math.floor((duracaoShow % 3600) / 60);
+        }
+
+        function definirModoCronometro(modo) {
+            if (document.activeElement && document.activeElement.tagName === 'BUTTON') document.activeElement.blur();
+            modoCronometro = modo === 'regressivo' ? 'regressivo' : 'normal';
+            try { localStorage.setItem('palcoen_crono_modo', modoCronometro); } catch (erro) {}
+            atualizarCronometro();
+        }
+
+        function mudarDuracaoShow(finalizar) {
+            let h = parseInt(document.getElementById('duracaoHoras').value, 10);
+            let m = parseInt(document.getElementById('duracaoMinutos').value, 10);
+            if (isNaN(h)) h = 0;
+            if (isNaN(m)) m = 0;
+            h = Math.min(23, Math.max(0, h));
+            m = Math.min(59, Math.max(0, m));
+            let total = h * 3600 + m * 60;
+            if (total < 60) {
+                if (!finalizar) return;      // AINDA DIGITANDO
+                total = 60;                  // MÍNIMO DE 1 MINUTO
+            }
+            duracaoShow = total;
+            try { localStorage.setItem('palcoen_crono_duracao', String(total)); } catch (erro) {}
+            if (finalizar) preencherDuracaoShow();
+            atualizarCronometro();
+        }
+
+        preencherDuracaoShow();
+        pintarCronometro();
+
         function atualizarCronometro() {
-            document.getElementById('timerDisplay').innerText = formatarTempo(segundos);
+            pintarCronometro();
             enviarEstadoParaSegundaTela();
         }
 
@@ -2357,13 +2587,19 @@
         /* GUARDA OS TEXTOS DOS AVISOS NO COMPUTADOR (CONTINUAM LÁ NO PRÓXIMO SHOW) */
         function salvarAvisos() {
             localStorage.setItem('palcoen_aviso_autoridades', document.getElementById('prefeitoText').value);
+            localStorage.setItem('palcoen_aviso_autoridades_2', document.getElementById('prefeitoText2').value);
+            localStorage.setItem('palcoen_aviso_autoridades_3', document.getElementById('prefeitoText3').value);
             localStorage.setItem('palcoen_aviso_emergencia', document.getElementById('emergenciaText').value);
         }
 
-        function atualizarAvisoDigitando() {
+        function campoAviso(n) {
+            return document.getElementById(n === 1 ? 'prefeitoText' : 'prefeitoText' + n);
+        }
+
+        function atualizarAvisoDigitando(n) {
             salvarAvisos();
-            avisoPrefeitoAtual = document.getElementById('prefeitoText').value;
-            if (emAvisoPrefeito) {
+            if (emAvisoPrefeito && n === avisoAtivo) {
+                avisoPrefeitoAtual = campoAviso(n).value;
                 enviarEstadoParaSegundaTela();
             }
         }
@@ -2375,17 +2611,19 @@
             }
         }
 
-        function toggleAvisoPrefeito() {
-            emAvisoPrefeito = !emAvisoPrefeito;
-            const btn = document.getElementById('btnPrefeito');
-            avisoPrefeitoAtual = document.getElementById('prefeitoText').value;
-
-            if (emAvisoPrefeito) {
-                btn.classList.add('btn-active');
-            } else {
-                btn.classList.remove('btn-active');
+        // 3 AVISOS: CLICAR NUM BOTÃO MOSTRA AQUELE AVISO; CLICAR NO MESMO DE NOVO TIRA DA TELA; CLICAR EM OUTRO TROCA DIRETO
+        function toggleAvisoPrefeito(n) {
+            if (document.activeElement && document.activeElement.tagName === 'BUTTON') document.activeElement.blur();
+            n = n || 1;
+            avisoAtivo = (avisoAtivo === n) ? 0 : n;
+            emAvisoPrefeito = avisoAtivo > 0;
+            avisoPrefeitoAtual = emAvisoPrefeito ? campoAviso(avisoAtivo).value : '';
+            for (let i = 1; i <= 3; i++) {
+                const btn = document.getElementById('btnPrefeito' + i);
+                const ativo = i === avisoAtivo;
+                btn.classList.toggle('btn-active', ativo);
+                btn.textContent = (ativo ? '■ MESSAGE ' + i + ' ON AIR' : '▶ MESSAGE ' + i);
             }
-
             enviarEstadoParaSegundaTela();
         }
 
@@ -2407,7 +2645,8 @@
 
             const dados = {
                 tipo: 'ATUALIZAR',
-                tempo: formatarTempo(segundos),
+                tempo: textoCronometro(),
+                corTempo: corCronometro('#00FF00'),
                 logo: logoBandaData,
                 trechoAtual: trechoBruto,
                 ehRepertorio: exibindoRepertorio,
@@ -2804,7 +3043,9 @@
                                 if (!e.data || e.data.tipo !== 'ATUALIZAR') return;
                                 const d = e.data;
                                 
-                                document.getElementById('secTimer').innerText = d.tempo;
+                                const tempoEl = document.getElementById('secTimer');
+                                tempoEl.innerText = d.tempo;
+                                tempoEl.style.color = d.corTempo || '#00FF00';
                                 
                                 const logoEl = document.getElementById('secLogo');
                                 if (d.logo) {
@@ -2893,6 +3134,8 @@
                 repertorios: listaRepertorios,
                 repertorioAtual: repertorioAtualNome,
                 avisoAutoridades: document.getElementById('prefeitoText').value,
+                avisoAutoridades2: document.getElementById('prefeitoText2').value,
+                avisoAutoridades3: document.getElementById('prefeitoText3').value,
                 avisoEmergencia: document.getElementById('emergenciaText').value,
                 velocidades: velocidadesMusicas
             };
@@ -3006,6 +3249,11 @@
             if (avEmg !== null) {
                 document.getElementById('emergenciaText').value = avEmg;
             }
+            [2, 3].forEach(function (n) {
+                let txt = localStorage.getItem('palcoen_aviso_autoridades_' + n);
+                if (txt === null && avisosDoArquivo && typeof avisosDoArquivo['avisoAutoridades' + n] === 'string') txt = avisosDoArquivo['avisoAutoridades' + n];
+                if (txt !== null) document.getElementById('prefeitoText' + n).value = txt;
+            });
 
             // VELOCIDADE DE CADA MÚSICA (VINDA DE UM ARQUIVO DE BACKUP, SE ESTE COMPUTADOR AINDA NÃO TEM)
             if (localStorage.getItem('palcoen_velocidades') === null && avisosDoArquivo && avisosDoArquivo.velocidades && typeof avisosDoArquivo.velocidades === 'object') {
