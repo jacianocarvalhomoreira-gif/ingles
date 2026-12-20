@@ -412,6 +412,75 @@
             border-radius: 4px;
         }
 
+        /* CAIXA EMERGÊNCIA / BLACKOUT: TEXTO À ESQUERDA, BOTÕES REDONDO E TRIANGULAR À DIREITA */
+        .box-emergencia {
+            container-type: inline-size;
+        }
+
+        .emergencia-corpo {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: min(10px, 2.2cqw);
+            min-height: 0;
+        }
+
+        .emergencia-corpo textarea {
+            flex: 1;
+            height: 100%;
+            min-width: 0;
+        }
+
+        button.botao-imagem {
+            background: none;
+            border: none;
+            padding: 0;
+            border-radius: 0;
+            width: min(70px, 16cqw);
+            height: min(70px, 16cqw);
+            max-height: 100%;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.1s ease-in-out;
+        }
+
+        button.botao-imagem svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        button.botao-imagem:hover {
+            background: none;
+            box-shadow: none;
+            transform: scale(1.06);
+        }
+
+        button.botao-imagem:active {
+            transform: scale(0.94);
+        }
+
+        /* LIGADO: O BOTÃO PISCA COM BRILHO */
+        button.botao-emergencia.active svg {
+            animation: brilhoEmergencia 0.8s ease-in-out infinite alternate;
+        }
+
+        button.botao-blackout.active svg {
+            animation: brilhoBlackout 0.8s ease-in-out infinite alternate;
+        }
+
+        @keyframes brilhoEmergencia {
+            from { filter: drop-shadow(0 0 2px #FF0000); }
+            to { filter: drop-shadow(0 0 10px #FF0000) drop-shadow(0 0 4px #FFFFFF); }
+        }
+
+        @keyframes brilhoBlackout {
+            from { filter: drop-shadow(0 0 2px #F2B824); }
+            to { filter: drop-shadow(0 0 10px #F2B824) drop-shadow(0 0 4px #FFFFFF); }
+        }
+
         /* CAIXA DOS BOTÕES (ABRIR TELA / SALVAR / SENHA): O TEXTO DIMINUI SE A CAIXA FICAR ESTREITA */
         .box-acoes {
             container-type: inline-size;
@@ -955,11 +1024,12 @@
             </div>
         </div>
 
-        <div class="box" style="border-color: #FF0000;">
-            <h2 style="color: #FF0000;">EMERGENCY BUTTON</h2>
-            <textarea id="emergenciaText" placeholder="TYPE THE EMERGENCY MESSAGE (PRESS ENTER FOR A NEW LINE)" oninput="atualizarEmergenciaDigitando()">ATTENTION: EMERGENCY NOTICE!</textarea>
-            <div class="controls-row">
-                <button id="btnEmergencia" class="btn-danger" onclick="toggleEmergencia()">SHOW / HIDE EMERGENCY</button>
+        <div class="box box-emergencia" style="border-color: #FF0000;">
+            <h2 style="color: #FF0000;">EMERGENCY / BLACKOUT</h2>
+            <div class="emergencia-corpo">
+                <textarea id="emergenciaText" placeholder="TYPE THE EMERGENCY MESSAGE (PRESS ENTER FOR A NEW LINE)" oninput="atualizarEmergenciaDigitando()">ATTENTION: EMERGENCY NOTICE!</textarea>
+                <button id="btnEmergencia" class="botao-imagem botao-emergencia" onclick="toggleEmergencia()" title="Shows (or hides) the emergency message on the singer screen"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="gradEmg" cx="40%" cy="32%" r="70%"><stop offset="0" stop-color="#FF5A5A"/><stop offset=".55" stop-color="#E30000"/><stop offset="1" stop-color="#9E0000"/></radialGradient><linearGradient id="gradAro" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".5" stop-color="#9A9A9A"/><stop offset="1" stop-color="#E8E8E8"/></linearGradient></defs><circle cx="50" cy="50" r="48" fill="url(#gradAro)"/><circle cx="50" cy="50" r="41" fill="url(#gradEmg)"/><ellipse cx="50" cy="29" rx="27" ry="11" fill="#FFFFFF" opacity=".25"/><text x="50" y="55" text-anchor="middle" font-family="Arial, sans-serif" font-weight="bold" font-size="13" textLength="70" lengthAdjust="spacingAndGlyphs" fill="#FFFFFF">EMERGENCY</text></svg></button>
+                <button id="btnBlackout" class="botao-imagem botao-blackout" onclick="toggleBlackout()" title="Turns the singer screen completely dark (click again to bring it back)"><svg viewBox="0 0 100 90" aria-hidden="true"><path d="M50 5 L96 85 L4 85 Z" fill="#F2B824" stroke="#F2B824" stroke-width="9" stroke-linejoin="round"/><path d="M50 16 L87 80 L13 80 Z" fill="none" stroke="#000000" stroke-width="5" stroke-linejoin="round"/><path d="M54 27 L42 50 L50 50 L45 66 L59 43 L51 43 L57 27 Z" fill="#000000"/><text x="50" y="76" text-anchor="middle" font-family="Arial, sans-serif" font-weight="bold" font-size="11" textLength="54" lengthAdjust="spacingAndGlyphs" fill="#000000">BLACKOUT</text></svg></button>
             </div>
         </div>
     </div>
@@ -1055,6 +1125,7 @@
         let emAvisoPrefeito = false;
         let avisoAtivo = 0;         // QUAL DOS 3 AVISOS ESTÁ NA TELA (0 = NENHUM)
         let emEmergencia = false;
+        let emBlackout = false;     // TELA DO CANTOR TODA ESCURA
         let elementoArrastado = null;
         let logoBandaData = "";
         let repertorioHtml = "<div><br></div>";
@@ -2628,6 +2699,7 @@
         }
 
         function toggleEmergencia() {
+            if (document.activeElement && document.activeElement.tagName === 'BUTTON') document.activeElement.blur();
             emEmergencia = !emEmergencia;
             const btn = document.getElementById('btnEmergencia');
 
@@ -2637,6 +2709,13 @@
                 btn.classList.remove('active');
             }
 
+            enviarEstadoParaSegundaTela();
+        }
+
+        function toggleBlackout() {
+            if (document.activeElement && document.activeElement.tagName === 'BUTTON') document.activeElement.blur();
+            emBlackout = !emBlackout;
+            document.getElementById('btnBlackout').classList.toggle('active', emBlackout);
             enviarEstadoParaSegundaTela();
         }
 
@@ -2655,6 +2734,7 @@
                 prefeito: avisoPrefeitoAtual,
                 emAvisoPrefeito: emAvisoPrefeito,
                 emergencia: emEmergencia,
+                blackout: emBlackout,
                 textoEmergencia: document.getElementById('emergenciaText').value
             };
             canal.postMessage(dados);
@@ -2875,6 +2955,8 @@
                             </div>
                         </div>
 
+                        <div id="secBlackout" style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background-color: #000000; z-index: 9998; display: none; cursor: none;"></div>
+
                         <div class="emergencia-screen" id="secEmergencia">
                             <div class="text-auto-container" id="containerEmergencia">
                                 <span id="secEmergenciaTexto" class="auto-fit-text"></span>
@@ -3066,6 +3148,8 @@
                                 } else {
                                     prefEl.style.display = 'none';
                                 }
+
+                                document.getElementById('secBlackout').style.display = d.blackout ? 'block' : 'none';
 
                                 const emergEl = document.getElementById('secEmergencia');
                                 if (d.emergencia) {
